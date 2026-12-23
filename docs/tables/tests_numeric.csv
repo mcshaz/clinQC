@@ -1,0 +1,5 @@
+"variable","type","reference_valid","comparison_valid","test","p","p_adjusted"
+"PDX","categorical",100,80,"Pearson",0.00357217437705184,0.0107165231311555
+"BE_SOURCE","categorical",100,80,"Pearson",3.20975867471357e-05,0.000128390346988543
+"SBPA","continuous",90,64,"Mann-Whitney (normal)",0.557545701060213,1
+"BEA","continuous",90,72,"Mann-Whitney (normal)",0.623225246326962,1

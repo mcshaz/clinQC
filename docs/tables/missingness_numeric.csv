@@ -1,0 +1,5 @@
+"variable","reference_n","reference_missing","reference_missing_pct","comparison_n","comparison_missing","comparison_missing_pct","difference_pp","p","p_adjusted","test"
+"PDX",100,0,0,80,0,0,0,NA,NA,"Constant missingness"
+"BE_SOURCE",100,0,0,80,0,0,0,NA,NA,"Constant missingness"
+"SBPA",100,10,10,80,16,20,10,0.0864600649933386,0.345840259973355,"Fisher exact"
+"BEA",100,10,10,80,8,10,0,1,1,"Fisher exact"
