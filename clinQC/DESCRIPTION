@@ -1,0 +1,23 @@
+Package: clinQC
+Type: Package
+Title: Clinical Data Quality Assessment and Risk-Adjusted Outcome Monitoring
+Version: 0.4.0
+Authors@R: person("clinQC", "Maintainer", email = "maintainer@example.invalid",
+    role = c("aut", "cre"))
+Description: Compares data completeness, categorical variables, continuous
+    distributions and predicted risk bands between clinical cohorts. Reports
+    missingness and recorded values separately with optional adjustment for
+    multiple testing and permutation tests for tied ranks. Calibrates
+    one-sided risk-adjusted exponentially weighted moving average charts and
+    expected-minus-observed charts with V-mask boundaries for binary outcomes. Uses compiled
+    simulation with optional parallel execution for first-signal distributions.
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1.0)
+Imports: Rcpp, graphics, grDevices, stats, parallel, utils
+LinkingTo: Rcpp
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2

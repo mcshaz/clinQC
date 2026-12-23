@@ -16,7 +16,8 @@ compare_variables(
   rank_test = c("asymptotic", "permutation"),
   B = 9999L,
   seed = 812L,
-  cores = 1L
+  cores = 1L,
+  special_values = list()
 )
 
 \method{print}{clinqc_variables}(x, ...)
@@ -46,21 +47,28 @@ for each optional rank permutation test. No KS test is run here.}
 
 \item{cores}{Number of local workers for rank permutations.}
 
+\item{special_values}{Optional named list of numeric values to count
+separately for continuous fields. For example, list(x = c(0, 30)).
+These must be distinct from the field's missing codes. No values
+are treated specially by default.}
+
 \item{x}{Output from compare_variables().}
 
 \item{...}{Optional arguments passed to print.data.frame.}
 }
 \value{
 A clinqc_variables object with numeric data frames named
-missingness, categorical, continuous and tests. The tests table has
-one recorded-value test per variable. The continuous table also
-includes those rows' p-values. The report list holds two formatted
-data frames (missingness and values). Settings give the family size
+missingness, categorical, continuous, special and tests. The tests
+table has one main test per variable. The special data frame has
+counts, recorded denominators, percentages and tests for individual
+special values. Continuous sample sizes exclude these values.
+The report list holds a compact table for export (table) plus
+detailed missingness and values tables. Settings give family sizes
 and analysis options. Raw p-values are in p and adjusted values in
 p_adjusted. When inference is disabled, numeric p-values are NA.
 }
 \description{
-Produce two printable tables and their numeric components. Specify the
+Produce printable tables and their numeric components. Specify the
 field types explicitly so integer diagnosis codes are treated as categories.
 All differences are comparison minus reference.
 }
@@ -70,9 +78,14 @@ strings, NA and user-specified missing codes are excluded from recorded
 values. A zero denominator yields NA, and an absent category in a cohort
 with recorded data has frequency zero. Medians and quartiles use type 7.
 
+For each special value, both percentages use all non-missing values of
+that field. Fisher's exact test compares the value against all other
+recorded values. All specified values are then excluded together from
+the quartiles and the Mann-Whitney test for that field only.
+
 The first family contains one two-sided Fisher test of missingness per
 requested variable. The second contains one overall test per variable
-using recorded values. The two families are adjusted separately. Fields
+plus one test per special value. The two families are adjusted separately. Fields
 without a testable contrast retain their place in the planned family
 size and have NA p-values. Set adjust = "none" for raw p-values alone
 in the printed report. Adjustments do not span multiple calls.
@@ -90,15 +103,13 @@ patients, clustering by site or time, or selection of variables after
 inspecting the results. The two families have separate error control.
 }
 \examples{
-ref <- data.frame(BE_SOURCE = c(1,1,2,0), BEA = c(-3,0,0,999))
-cmp <- data.frame(BE_SOURCE = c(1,3,3,0), BEA = c(-4,0,1,999))
-tab <- compare_variables(ref, cmp, categorical = "BE_SOURCE",
-                         continuous = "BEA",
-                         missing_values = list(BEA = 999),
-                         rank_test = "permutation", B = 199)
-print(tab)
-tab$categorical
-tab$tests
+ref <- data.frame(x = c(1, 1, 2, 0, 999, 30))
+cmp <- data.frame(x = c(2, 3, 3, 0, 2, 1))
+tab <- compare_variables(ref, cmp, continuous = "x",
+                         missing_values = list(x = 999),
+                         special_values = list(x = c(0, 30)))
+tab$report$table
+tab$continuous
 }
 \references{
 Vandenbroucke JP et al. (2007). Strengthening the Reporting of

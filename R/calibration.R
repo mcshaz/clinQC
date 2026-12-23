@@ -1,4 +1,4 @@
-#' Calibrate one-sided risk-adjusted mortality charts
+#' Calibrate one-sided risk-adjusted charts for binary outcomes
 #'
 #' Tune a threshold for each candidate using baseline simulations. Evaluate
 #' each on new runs, select the smallest estimated ARL1 among those whose
@@ -6,13 +6,13 @@
 #' No parameter is selected when all candidates miss the tolerance.
 #'
 #' @details
-#' This is a finite grid search for a sustained increase in death odds from
+#' This is a finite grid search for a sustained increase in event odds from
 #' the first admission. Results depend on the initial state and risk sample.
 #' The target is a mean in admissions, not a specified one-year false positive
 #' probability. Compare the empirical probability by the chosen horizon.
 #'
 #' For the EWMA, k is a multiplier of the conditional standard deviation.
-#' For the V-mask, k is the slope in deaths per admission and h is the
+#' For the V-mask, k is the slope in events per case and h is the
 #' decision interval. With k omitted the approximate slope is
 #' `mean(p) * (design_or - 1 - log(design_or)) / log(design_or)`.
 #' It is a starting design, not a claim of optimality. Supply a vector
@@ -23,7 +23,7 @@
 #' @inheritParams simulate_run_lengths
 #' @param target Target baseline mean admissions to first signal.
 #' @param lambdas Candidate EWMA smoothing weights strictly between zero and one.
-#' @param odds_ratio Multiplier of death odds for estimating ARL1.
+#' @param odds_ratio Multiplier of event odds for estimating ARL1.
 #' @param k Candidate V-mask slope or vector of slopes. NULL uses the formula.
 #' @param design_or Odds multiplier used to derive the default V-mask slope.
 #' @param n_cal,n_eval,n_confirm Simulation counts for calibration, assessment

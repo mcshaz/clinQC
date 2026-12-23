@@ -57,16 +57,15 @@ Newcombe intervals. Two-sided Fisher tests of each code versus all
 others use Holm adjustment. A binary table has one distinct test.
 }
 \description{
-Each admission has one category, for example PDX or ICU admission source.
+Each case has one category, such as a diagnosis or admission source.
 Pooled admissions receive equal weight. Harmonise coding across time first.
 NA and blank values are reported separately and excluded from proportions.
 Inference assumes independent admissions. A pooled peer extract cannot
 estimate between-unit variation. Use inference = FALSE for descriptive results.
 }
 \examples{
-peers <- rep(c(431,432,321),c(40,20,20))
-unit <- rep(c(431,432,321),c(10,30,40))
-dx <- compare_categories(peers, unit, top=2)
+data(example_cohorts)
+dx <- with(example_cohorts, compare_categories(reference$PDX, comparison$PDX))
 dx$common
 plot(dx)
 }

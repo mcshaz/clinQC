@@ -1,12 +1,16 @@
 #' Compare missingness and recorded values across multiple fields
 #'
-#' Produce two printable tables and their numeric components. Specify the
+#' Produce printable tables and their numeric components. Specify the
 #' field types explicitly so integer diagnosis codes are treated as categories.
 #' All differences are comparison minus reference.
 #'
 #' @param reference,comparison Data frames with one row per admission.
 #' @param categorical,continuous Character vectors of distinct, non-overlapping
 #'   field names. Supply at least one of the two vectors.
+#' @param special_values Optional named list of numeric values to count
+#'   separately for continuous fields. For example, list(x = c(0, 30)).
+#'   These must be distinct from the field's missing codes. No values
+#'   are treated specially by default.
 #' @inheritParams assess_missingness
 #' @param inference Set FALSE to omit inference from both printed tables.
 #' @param rank_test Two-sided Mann-Whitney method for recorded measurements.
@@ -22,9 +26,14 @@
 #' values. A zero denominator yields NA, and an absent category in a cohort
 #' with recorded data has frequency zero. Medians and quartiles use type 7.
 #'
+#' For each special value, both percentages use all non-missing values of
+#' that field. Fisher's exact test compares the value against all other
+#' recorded values. All specified values are then excluded together from
+#' the quartiles and the Mann-Whitney test for that field only.
+#'
 #' The first family contains one two-sided Fisher test of missingness per
 #' requested variable. The second contains one overall test per variable
-#' using recorded values. The two families are adjusted separately. Fields
+#' plus one test per special value. The two families are adjusted separately. Fields
 #' without a testable contrast retain their place in the planned family
 #' size and have NA p-values. Set adjust = "none" for raw p-values alone
 #' in the printed report. Adjustments do not span multiple calls.
@@ -41,10 +50,12 @@
 #' patients, clustering by site or time, or selection of variables after
 #' inspecting the results. The two families have separate error control.
 #' @return A clinqc_variables object with numeric data frames named
-#'   missingness, categorical, continuous and tests. The tests table has
-#'   one recorded-value test per variable. The continuous table also
-#'   includes those rows' p-values. The report list holds two formatted
-#'   data frames (missingness and values). Settings give the family size
+#'   missingness, categorical, continuous, special and tests. The tests
+#'   table has one main test per variable. The special data frame has
+#'   counts, recorded denominators, percentages and tests for individual
+#'   special values. Continuous sample sizes exclude these values.
+#'   The report list holds a compact table for export (table) plus
+#'   detailed missingness and values tables. Settings give family sizes
 #'   and analysis options. Raw p-values are in p and adjusted values in
 #'   p_adjusted. When inference is disabled, numeric p-values are NA.
 #' @references
@@ -76,21 +87,20 @@
 #' Genetics and Molecular Biology 9, Article 39.
 #' \doi{10.2202/1544-6115.1585}.
 #' @examples
-#' ref <- data.frame(BE_SOURCE = c(1,1,2,0), BEA = c(-3,0,0,999))
-#' cmp <- data.frame(BE_SOURCE = c(1,3,3,0), BEA = c(-4,0,1,999))
-#' tab <- compare_variables(ref, cmp, categorical = "BE_SOURCE",
-#'                          continuous = "BEA",
-#'                          missing_values = list(BEA = 999),
-#'                          rank_test = "permutation", B = 199)
-#' print(tab)
-#' tab$categorical
-#' tab$tests
+#' ref <- data.frame(x = c(1, 1, 2, 0, 999, 30))
+#' cmp <- data.frame(x = c(2, 3, 3, 0, 2, 1))
+#' tab <- compare_variables(ref, cmp, continuous = "x",
+#'                          missing_values = list(x = 999),
+#'                          special_values = list(x = c(0, 30)))
+#' tab$report$table
+#' tab$continuous
 #' @export
 compare_variables <- function(reference, comparison, categorical = NULL,
                               continuous = NULL, missing_values = list(),
                               adjust = "holm", inference = TRUE,
                               rank_test = c("asymptotic", "permutation"),
-                              B = 9999L, seed = 812L, cores = 1L) {
+                              B = 9999L, seed = 812L, cores = 1L,
+                              special_values = list()) {
   rank_test <- match.arg(rank_test)
   adjust <- .adjust_method(adjust)
   if ((!is.null(categorical) && !is.character(categorical)) ||
@@ -102,6 +112,7 @@ compare_variables <- function(reference, comparison, categorical = NULL,
     stop("Check inference, B, seed and cores.")
   a <- .clean_columns(reference, vars, missing_values)
   b <- .clean_columns(comparison, vars, missing_values)
+  .check_special(special_values, continuous, missing_values)
   miss <- .missing_table(b, a, inference, adjust)
   names(miss)[2:4] <- c("comparison_n", "comparison_missing",
                         "comparison_missing_pct")
@@ -122,7 +133,7 @@ compare_variables <- function(reference, comparison, categorical = NULL,
     cl <- .start_workers(cores, min(32L, B))
     if (!is.null(cl)) on.exit(parallel::stopCluster(cl))
   }
-  cats <- nums <- list()
+  cats <- nums <- special <- list()
   for (i in seq_along(vars)) {
     v <- vars[i]
     x <- a[[v]][!is.na(a[[v]])]
@@ -157,6 +168,15 @@ compare_variables <- function(reference, comparison, categorical = NULL,
     } else {
       if (nr) .check_numeric(x, v, allow_missing = FALSE)
       if (nc) .check_numeric(y, v, allow_missing = FALSE)
+      codes <- special_values[[v]]
+      if (length(codes)) {
+        # Both proportions use the same recorded denominator before filtering.
+        special[[v]] <- .special_counts(v, codes, x, y, inference)
+        x <- x[!x %in% codes]
+        y <- y[!y %in% codes]
+        tests$reference_valid[i] <- nr <- length(x)
+        tests$comparison_valid[i] <- nc <- length(y)
+      }
       rx <- .quartiles(x)
       ry <- .quartiles(y)
       m <- .rank_result(x, y, if (inference) rank_test else "none", B, s, cores, cl)
@@ -171,7 +191,10 @@ compare_variables <- function(reference, comparison, categorical = NULL,
       }
     }
   }
-  tests$p_adjusted <- .adjust_family(tests$p, adjust)
+  special <- .bind_fields(special)
+  family <- .adjust_family(c(tests$p, special$p), adjust)
+  tests$p_adjusted <- family[seq_along(vars)]
+  if (nrow(special)) special$p_adjusted <- family[length(vars) + seq_len(nrow(special))]
   cat_table <- .bind_fields(cats)
   num_table <- .bind_fields(nums)
   if (nrow(num_table)) {
@@ -179,10 +202,12 @@ compare_variables <- function(reference, comparison, categorical = NULL,
     num_table <- cbind(num_table, tests[ii, c("p", "p_adjusted", "test")])
     rownames(num_table) <- NULL
   }
-  report <- .comparison_report(miss, cat_table, num_table, tests, inference, adjust)
+  report <- .comparison_report(miss, cat_table, num_table, tests, inference, adjust,
+                               special)
   structure(list(missingness = miss, categorical = cat_table, continuous = num_table,
-                 tests = tests, report = report,
+                 tests = tests, special = special, report = report,
                  settings = list(adjust = adjust, family_size = length(vars),
+                     value_family_size = length(family), special_values = special_values,
                      inference = inference, rank_test = rank_test,
                      B = B, seed = seed, cores = cores)),
             class = "clinqc_variables")
@@ -197,5 +222,49 @@ compare_variables <- function(reference, comparison, categorical = NULL,
   if (!length(x)) return(data.frame())
   out <- do.call(rbind, unname(x))
   rownames(out) <- NULL
+  out
+}
+
+
+.check_special <- function(values, fields, missing_values) {
+  if (!is.list(values) || (length(values) &&
+      (is.null(names(values)) || anyDuplicated(names(values)) ||
+       !all(names(values) %in% fields))))
+    stop("Supply special_values as a named list for continuous fields.")
+  for (v in names(values)) {
+    z <- values[[v]]
+    if (!is.numeric(z) || !is.null(dim(z)) || !length(z) ||
+        any(!is.finite(z)) || anyDuplicated(z))
+      stop("Specify distinct, finite numeric special values for ", v, ".")
+    if (any(z %in% missing_values[[v]]))
+      stop("A value cannot be both special and missing for ", v, ".")
+  }
+}
+
+.special_counts <- function(v, codes, x, y, inference) {
+  nr <- length(x)
+  nc <- length(y)
+  a <- tabulate(match(x, codes), nbins = length(codes))
+  b <- tabulate(match(y, codes), nbins = length(codes))
+  pa <- if (nr) 100 * a / nr else rep(NA_real_, length(codes))
+  pb <- if (nc) 100 * b / nc else rep(NA_real_, length(codes))
+  out <- data.frame(variable = v, value = unname(codes),
+                    reference_n = a, reference_valid = nr, reference_pct = pa,
+                    comparison_n = b, comparison_valid = nc, comparison_pct = pb,
+                    difference_pp = pb - pa, p = NA_real_, test = "Descriptive only")
+  if (!inference) return(out)
+  if (!nr || !nc) {
+    out$test <- "No recorded values in a cohort"
+    return(out)
+  }
+  for (j in seq_along(codes)) {
+    if ((a[j] + b[j]) %in% c(0, nr + nc)) {
+      out$test[j] <- "Constant indicator"
+    } else {
+      tab <- rbind(c(a[j], nr - a[j]), c(b[j], nc - b[j]))
+      out$p[j] <- stats::fisher.test(tab, conf.int = FALSE)$p.value
+      out$test[j] <- "Fisher exact"
+    }
+  }
   out
 }

@@ -1,19 +1,20 @@
-#' Plot a risk-adjusted mortality EWMA
+#' Plot a risk-adjusted EWMA for a binary event
 #'
-#' Each chart uses completed admissions in supplied order, or stable chronological
+#' Each chart uses completed cases in supplied order, or stable chronological
 #' order when dates are given. Both means begin at the same initial value,
 #' with zero initial variance. The upper limit equals the smoothed forecast
 #' plus k times the conditional standard deviation of the observed EWMA.
 #' A crossing marks the start of an excursion above the limit. The series
 #' continues through crossings. Only the first crossing is calibrated.
 #'
-#' @param p Predicted probabilities in the interval from 0 to 1 for the monitored admissions.
-#' @param died Aligned binary outcome, coded 0 or 1. Map registry outcomes
-#'   to a consistent binary definition before calling.
+#' @param p Predicted probabilities in the interval from 0 to 1 for the monitored cases.
+#' @param outcome Aligned outcome, coded 1 for the adverse event and 0 otherwise.
+#' @param died Backward-compatible name for outcome. Supply only one of the two.
+#' @param ylab Vertical axis label.
 #' @param fit A matching fit from [calibrate_ewma()] or [calibrate_vmask()].
 #'   Alternatively supply the explicit chart parameters.
 #' @param dates Optional Date, POSIXt or ISO date vector. The horizontal axis
-#'   is admission sequence. Equal dates retain input order.
+#'   is case sequence. Equal dates retain input order.
 #' @param lambda EWMA smoothing constant between zero and one.
 #' @param k Positive EWMA threshold multiplier, or nonnegative V-mask slope.
 #' @param initial Initial common rate. Defaults to the reference mean in fit.
@@ -37,13 +38,14 @@
 #' 1799-1807. \doi{10.1097/CCM.0b013e31824e0ff9}.
 #' @examples
 #' p <- rep(.05,12)
-#' died <- as.integer(seq_along(p) %in% c(5,6,8))
-#' chart <- plot_ewma(p,died,lambda=.15,k=2,initial=.05)
+#' outcome <- as.integer(seq_along(p) %in% c(5,6,8))
+#' chart <- plot_ewma(p,outcome,lambda=.15,k=2,initial=.05)
 #' chart[chart$crossing, ]
 #' @export
-plot_ewma <- function(p, died, fit=NULL, dates=NULL, lambda=NULL, k=NULL,
-                      initial=NULL, title="Risk-adjusted mortality", draw=TRUE) {
-  info <- .chart_input(p,died,dates,draw)
+plot_ewma <- function(p, outcome=NULL, fit=NULL, dates=NULL, lambda=NULL, k=NULL,
+                      initial=NULL, title="Risk-adjusted event rate", draw=TRUE,
+                      ylab="Event rate (%)", died=NULL) {
+  info <- .chart_input(p,outcome,dates,draw,died)
   design <- .design(fit,lambda,k,NULL)
   if (design$method!="ewma") stop("Supply an EWMA fit.")
   if (is.null(initial)) initial <- if (is.null(fit)) mean(p) else fit$settings$mean_risk
@@ -57,7 +59,7 @@ plot_ewma <- function(p, died, fit=NULL, dates=NULL, lambda=NULL, k=NULL,
     colours <- c("#133957","#00776F","#B65220")
     upper <- 100*max(x$upper,x$observed,1e-5)
     plot(x$case,100*x$observed,type="n",ylim=c(0,upper*1.04),
-         xlab=info$axis,ylab="Mortality (%)",bty="l",xaxt="n",las=1)
+         xlab=info$axis,ylab=ylab,bty="l",xaxt="n",las=1)
     abline(h=pretty(c(0,upper)),col="#E2EAEE")
     .time_axis(info)
     lines(x$case,100*x$upper,col=colours[3],lwd=1.6,lty=2)
@@ -74,7 +76,7 @@ plot_ewma <- function(p, died, fit=NULL, dates=NULL, lambda=NULL, k=NULL,
 
 #' Plot expected minus observed events with a one-sided V-mask
 #'
-#' The curve falls when observed deaths exceed their predicted number.
+#' The curve falls when observed events exceed their predicted number.
 #' At case i the backwards arm at an earlier case j equals
 #' `EO[i] + h + k * (i - j)`. A point on or above the arm signals.
 #' The detector resets after a signal. The plotted cumulative curve continues.
@@ -83,7 +85,7 @@ plot_ewma <- function(p, died, fit=NULL, dates=NULL, lambda=NULL, k=NULL,
 #' of anchor is a package convention. It cannot date a change in case mix.
 #'
 #' @inheritParams plot_ewma
-#' @param h Positive decision interval on the deaths scale.
+#' @param h Positive decision interval on the event count scale.
 #' @param label_events Add vertical guides at review starts and signals
 #'   for up to eight events. Point symbols are always shown.
 #' @return Invisibly, a list with cumulative eo including case zero, dates,
@@ -105,10 +107,11 @@ plot_ewma <- function(p, died, fit=NULL, dates=NULL, lambda=NULL, k=NULL,
 #' v <- plot_vmask(p,y,k=.02,h=2,dates=as.Date("2020-01-01")+seq_along(p))
 #' v$alerts
 #' @export
-plot_vmask <- function(p, died, fit=NULL, dates=NULL, k=NULL, h=NULL,
-                       title="Cumulative expected minus observed deaths",
-                       label_events=TRUE, draw=TRUE) {
-  info <- .chart_input(p,died,dates,draw)
+plot_vmask <- function(p, outcome=NULL, fit=NULL, dates=NULL, k=NULL, h=NULL,
+                       title="Cumulative expected minus observed events",
+                       label_events=TRUE, draw=TRUE,
+                       ylab="Expected minus observed events", died=NULL) {
+  info <- .chart_input(p,outcome,dates,draw,died)
   if (!.flag(label_events)) stop("label_events must be logical.")
   design <- .design(fit,NULL,k,h)
   if (design$method!="vmask") stop("Supply a V-mask fit.")
@@ -135,7 +138,7 @@ plot_vmask <- function(p, died, fit=NULL, dates=NULL, k=NULL, h=NULL,
     right <- x$eo[a$signal_case+1L]+h
     yr <- range(x$eo,right)
     if (diff(yr)==0) yr <- yr+c(-.5,.5)
-    plot(0:n,x$eo,type="n",ylim=yr,ylab="Expected minus observed deaths",
+    plot(0:n,x$eo,type="n",ylim=yr,ylab=ylab,
          xlab=info$axis,bty="l",las=1,xaxt="n")
     abline(h=0,col="#95A9B2")
     .time_axis(info)
@@ -160,11 +163,15 @@ plot_vmask <- function(p, died, fit=NULL, dates=NULL, k=NULL, h=NULL,
   invisible(x)
 }
 
-.chart_input <- function(p,died,dates,draw) {
+.chart_input <- function(p,outcome,dates,draw,died) {
+  if (!is.null(died)) {
+    if (!is.null(outcome)) stop("Supply only one of outcome and died.")
+    outcome <- died
+  }
   .check_risk(p)
   if (!.flag(draw)) stop("draw must be logical.")
-  if ((!is.numeric(died) && !is.logical(died)) || !is.null(dim(died)) ||
-      length(died)!=length(p) || !all(died %in% 0:1))
+  if ((!is.numeric(outcome) && !is.logical(outcome)) || !is.null(dim(outcome)) ||
+      length(outcome)!=length(p) || !all(outcome %in% 0:1))
     stop("Supply one binary outcome (0 or 1) for every probability.")
   ix <- seq_along(p)
   if (!is.null(dates)) {
@@ -179,8 +186,8 @@ plot_vmask <- function(p, died, fit=NULL, dates=NULL, k=NULL, h=NULL,
     ix <- order(dates,ix)
     dates <- dates[ix]
   }
-  list(p=as.numeric(p[ix]),y=as.integer(died[ix]),dates=dates,order=ix,
-       axis=if (is.null(dates)) "Admission sequence" else "Admission sequence by supplied date")
+  list(p=as.numeric(p[ix]),y=as.integer(outcome[ix]),dates=dates,order=ix,
+       axis=if (is.null(dates)) "Case sequence" else "Case sequence by supplied date")
 }
 
 .time_axis <- function(info) {

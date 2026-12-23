@@ -16,26 +16,22 @@ export(plot_run_lengths)
 export(plot_vmask)
 export(simulate_run_lengths)
 importFrom(Rcpp,evalCpp)
-importFrom(graphics,
-  abline,
-  axis,
-  barplot,
-  legend,
-  lines,
-  mtext,
-  par,
-  plot,
-  plot.new,
-  plot.window,
-  points,
-  rect,
-  segments,
-  text,
-  title
-)
-importFrom(stats,
-  median,
-  sd
-)
+importFrom(graphics,abline)
+importFrom(graphics,axis)
+importFrom(graphics,barplot)
+importFrom(graphics,legend)
+importFrom(graphics,lines)
+importFrom(graphics,mtext)
+importFrom(graphics,par)
+importFrom(graphics,plot)
+importFrom(graphics,plot.new)
+importFrom(graphics,plot.window)
+importFrom(graphics,points)
+importFrom(graphics,rect)
+importFrom(graphics,segments)
+importFrom(graphics,text)
+importFrom(graphics,title)
+importFrom(stats,median)
+importFrom(stats,sd)
 importFrom(utils,tail)
 useDynLib(clinQC, .registration = TRUE)

@@ -2,31 +2,32 @@
 % Please edit documentation in R/charts.R
 \name{plot_ewma}
 \alias{plot_ewma}
-\title{Plot a risk-adjusted mortality EWMA}
+\title{Plot a risk-adjusted EWMA for a binary event}
 \usage{
 plot_ewma(
   p,
-  died,
+  outcome = NULL,
   fit = NULL,
   dates = NULL,
   lambda = NULL,
   k = NULL,
   initial = NULL,
-  title = "Risk-adjusted mortality",
-  draw = TRUE
+  title = "Risk-adjusted event rate",
+  draw = TRUE,
+  ylab = "Event rate (\%)",
+  died = NULL
 )
 }
 \arguments{
-\item{p}{Predicted probabilities in the interval from 0 to 1 for the monitored admissions.}
+\item{p}{Predicted probabilities in the interval from 0 to 1 for the monitored cases.}
 
-\item{died}{Aligned binary outcome, coded 0 or 1. Map registry outcomes
-to a consistent binary definition before calling.}
+\item{outcome}{Aligned outcome, coded 1 for the adverse event and 0 otherwise.}
 
 \item{fit}{A matching fit from \code{\link[=calibrate_ewma]{calibrate_ewma()}} or \code{\link[=calibrate_vmask]{calibrate_vmask()}}.
 Alternatively supply the explicit chart parameters.}
 
 \item{dates}{Optional Date, POSIXt or ISO date vector. The horizontal axis
-is admission sequence. Equal dates retain input order.}
+is case sequence. Equal dates retain input order.}
 
 \item{lambda}{EWMA smoothing constant between zero and one.}
 
@@ -39,6 +40,10 @@ retrospective display. This choice does not change the crossing statistic.}
 \item{title}{Chart title.}
 
 \item{draw}{Set FALSE to obtain the results without opening a graphics device.}
+
+\item{ylab}{Vertical axis label.}
+
+\item{died}{Backward-compatible name for outcome. Supply only one of the two.}
 }
 \value{
 Invisibly, a data frame with original row indices, cases, dates
@@ -47,7 +52,7 @@ indicators for being above the limit and for entering an excursion.
 Rates are returned as proportions and displayed as percentages.
 }
 \description{
-Each chart uses completed admissions in supplied order, or stable chronological
+Each chart uses completed cases in supplied order, or stable chronological
 order when dates are given. Both means begin at the same initial value,
 with zero initial variance. The upper limit equals the smoothed forecast
 plus k times the conditional standard deviation of the observed EWMA.
@@ -56,8 +61,8 @@ continues through crossings. Only the first crossing is calibrated.
 }
 \examples{
 p <- rep(.05,12)
-died <- as.integer(seq_along(p) \%in\% c(5,6,8))
-chart <- plot_ewma(p,died,lambda=.15,k=2,initial=.05)
+outcome <- as.integer(seq_along(p) \%in\% c(5,6,8))
+chart <- plot_ewma(p,outcome,lambda=.15,k=2,initial=.05)
 chart[chart$crossing, ]
 }
 \references{

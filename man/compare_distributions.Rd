@@ -76,7 +76,7 @@ of U and preserves ties. It can be useful with small or heavily tied
 samples. If all pooled measurements are equal the rank p-value is NA.
 }
 \examples{
-# Synthetic signed observations from eligible samples only.
+# Compare values and their magnitudes separately.
 a <- c(-6, -2, 0, 2, 6)
 b <- c(-12, -4, 0, 4, 12)
 compare_distributions(a, b)$quantiles

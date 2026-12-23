@@ -81,7 +81,7 @@
 #' Genetics and Molecular Biology 9, Article 39.
 #' \doi{10.2202/1544-6115.1585}.
 #' @examples
-#' # Synthetic signed observations from eligible samples only.
+#' # Compare values and their magnitudes separately.
 #' a <- c(-6, -2, 0, 2, 6)
 #' b <- c(-12, -4, 0, 4, 12)
 #' compare_distributions(a, b)$quantiles

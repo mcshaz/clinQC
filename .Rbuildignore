@@ -2,8 +2,7 @@
 ^[.]Rproj[.]user$
 ^[.]git
 ^README[.]md$
+^LICENSE[.]md$
 ^tools$
 ^docs$
-^.*\.Rproj$
-^\.Rproj\.user$
-^LICENSE\.md$
+^data-raw$

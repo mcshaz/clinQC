@@ -76,3 +76,14 @@ test_that("month ends, late events and smoothing respect denominators", {
   expect_equal(sum(z$monthly$pmf0)+z$tail$probability_after[1],1)
   expect_error(plot_run_lengths(obj,months=0),"months")
 })
+
+test_that("binary outcomes work under the generic and legacy argument names", {
+  p <- c(.1, .2, .1, .2)
+  y <- c(0, 1, 0, 1)
+  expect_equal(plot_ewma(p, outcome = y, lambda = .1, k = 2, draw = FALSE),
+               plot_ewma(p, died = y, lambda = .1, k = 2, draw = FALSE))
+  expect_equal(plot_vmask(p, outcome = y, k = .01, h = 2, draw = FALSE),
+               plot_vmask(p, died = y, k = .01, h = 2, draw = FALSE))
+  expect_error(plot_ewma(p, outcome = y, died = 1-y), "only one")
+  expect_error(plot_vmask(p, outcome = y, died = 1-y), "only one")
+})

@@ -18,7 +18,7 @@
 #'   and separate. Interpret in the light of clustering or repeated admissions.
 #'   The cited work covers quantiles and Monte Carlo inference. Re-estimating
 #'   reference cutpoints and using maximum absolute gaps are design choices
-#'   for this comparison. This procedure uses no observed mortality.
+#'   for this comparison. This procedure uses no observed outcomes.
 #' @return A list containing bands, cutpoints, an optional lower-tail row,
 #'   sample sizes, missing counts, the global statistic and permutation p-value.
 #'   Ratios divide comparison by reference. A zero denominator yields NA.

@@ -52,7 +52,7 @@ bands under equal distributions. The optional lower-tail test is two-sided
 and separate. Interpret in the light of clustering or repeated admissions.
 The cited work covers quantiles and Monte Carlo inference. Re-estimating
 reference cutpoints and using maximum absolute gaps are design choices
-for this comparison. This procedure uses no observed mortality.
+for this comparison. This procedure uses no observed outcomes.
 }
 \examples{
 b <- compare_risk_bands((1:100)/1000,(2:80)/1000,B=99,low_percentile=20)

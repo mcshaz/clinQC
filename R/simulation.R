@@ -1,7 +1,7 @@
 #' Simulate time to first signal for a fixed EWMA or V-mask
 #'
 #' Each admission independently samples a reference risk with replacement. For
-#' baseline probability p and odds multiplier r, death has probability
+#' baseline probability p and odds multiplier r, the event has probability
 #' `r*p/(1-p+r*p)`. Only the outcome uses the modified probability. Both
 #' charts retain the original forecast. The change begins on admission one.
 #' No patient outcomes are required. These are zero-state run lengths.
@@ -10,7 +10,7 @@
 #'   admission. Handle missing predictions before calling.
 #' @param fit Result of [calibrate_ewma()] or [calibrate_vmask()]. Alternatively
 #'   specify exactly one chart by its two parameters.
-#' @param odds_ratio True multiplier of the death odds in the alternative
+#' @param odds_ratio True multiplier of the event odds in the alternative
 #'   scenario, greater than one. Defaults to the fit setting or two.
 #' @param nsim Number of independent runs per scenario.
 #' @param horizon Admissions by which to evaluate the probability of a signal.

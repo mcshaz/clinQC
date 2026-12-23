@@ -25,7 +25,7 @@ admission. Handle missing predictions before calling.}
 \item{fit}{Result of \code{\link[=calibrate_ewma]{calibrate_ewma()}} or \code{\link[=calibrate_vmask]{calibrate_vmask()}}. Alternatively
 specify exactly one chart by its two parameters.}
 
-\item{odds_ratio}{True multiplier of the death odds in the alternative
+\item{odds_ratio}{True multiplier of the event odds in the alternative
 scenario, greater than one. Defaults to the fit setting or two.}
 
 \item{nsim}{Number of independent runs per scenario.}
@@ -50,7 +50,7 @@ conditional on the risks and design. Use \code{\link[=plot_run_lengths]{plot_run
 }
 \description{
 Each admission independently samples a reference risk with replacement. For
-baseline probability p and odds multiplier r, death has probability
+baseline probability p and odds multiplier r, the event has probability
 \code{r*p/(1-p+r*p)}. Only the outcome uses the modified probability. Both
 charts retain the original forecast. The change begins on admission one.
 No patient outcomes are required. These are zero-state run lengths.

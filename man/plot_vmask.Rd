@@ -6,31 +6,32 @@
 \usage{
 plot_vmask(
   p,
-  died,
+  outcome = NULL,
   fit = NULL,
   dates = NULL,
   k = NULL,
   h = NULL,
-  title = "Cumulative expected minus observed deaths",
+  title = "Cumulative expected minus observed events",
   label_events = TRUE,
-  draw = TRUE
+  draw = TRUE,
+  ylab = "Expected minus observed events",
+  died = NULL
 )
 }
 \arguments{
-\item{p}{Predicted probabilities in the interval from 0 to 1 for the monitored admissions.}
+\item{p}{Predicted probabilities in the interval from 0 to 1 for the monitored cases.}
 
-\item{died}{Aligned binary outcome, coded 0 or 1. Map registry outcomes
-to a consistent binary definition before calling.}
+\item{outcome}{Aligned outcome, coded 1 for the adverse event and 0 otherwise.}
 
 \item{fit}{A matching fit from \code{\link[=calibrate_ewma]{calibrate_ewma()}} or \code{\link[=calibrate_vmask]{calibrate_vmask()}}.
 Alternatively supply the explicit chart parameters.}
 
 \item{dates}{Optional Date, POSIXt or ISO date vector. The horizontal axis
-is admission sequence. Equal dates retain input order.}
+is case sequence. Equal dates retain input order.}
 
 \item{k}{Positive EWMA threshold multiplier, or nonnegative V-mask slope.}
 
-\item{h}{Positive decision interval on the deaths scale.}
+\item{h}{Positive decision interval on the event count scale.}
 
 \item{title}{Chart title.}
 
@@ -38,6 +39,10 @@ is admission sequence. Equal dates retain input order.}
 for up to eight events. Point symbols are always shown.}
 
 \item{draw}{Set FALSE to obtain the results without opening a graphics device.}
+
+\item{ylab}{Vertical axis label.}
+
+\item{died}{Backward-compatible name for outcome. Supply only one of the two.}
 }
 \value{
 Invisibly, a list with cumulative eo including case zero, dates,
@@ -46,7 +51,7 @@ parameters. In the alerts data frame observed and expected cover the
 interval from review_from_case through signal_case. Case zero has no date.
 }
 \description{
-The curve falls when observed deaths exceed their predicted number.
+The curve falls when observed events exceed their predicted number.
 At case i the backwards arm at an earlier case j equals
 \code{EO[i] + h + k * (i - j)}. A point on or above the arm signals.
 The detector resets after a signal. The plotted cumulative curve continues.

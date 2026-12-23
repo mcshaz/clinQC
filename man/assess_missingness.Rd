@@ -51,11 +51,9 @@ in the planned family size. Tests assume independent admissions.
 A difference in completeness does not establish a missing-data mechanism.
 }
 \examples{
-unit <- data.frame(SBPA = c(90, 78, 999), BEA = c(-1, 0, 999))
-peer <- data.frame(SBPA = c(85, 100), BEA = c(1, 999))
-codes <- list(SBPA = 999, BEA = 999)
-assess_missingness(unit, peer, missing_values = codes)
-assess_missingness(unit, peer, missing_values = codes, adjust = "none")
+unit <- data.frame(score = c(0, 2, -99, 4), status = c("A", "B", "", "B"))
+ref <- data.frame(score = c(1, 0, NA), status = c("A", "B", "A"))
+assess_missingness(unit, ref, missing_values = list(score = -99))
 }
 \references{
 Vandenbroucke JP et al. (2007). Strengthening the Reporting of

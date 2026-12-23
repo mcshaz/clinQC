@@ -106,11 +106,9 @@
 #' procedure. Scandinavian Journal of Statistics 6, 65-70.
 #' \url{https://www.jstor.org/stable/4615733}.
 #' @examples
-#' unit <- data.frame(SBPA = c(90, 78, 999), BEA = c(-1, 0, 999))
-#' peer <- data.frame(SBPA = c(85, 100), BEA = c(1, 999))
-#' codes <- list(SBPA = 999, BEA = 999)
-#' assess_missingness(unit, peer, missing_values = codes)
-#' assess_missingness(unit, peer, missing_values = codes, adjust = "none")
+#' unit <- data.frame(score = c(0, 2, -99, 4), status = c("A", "B", "", "B"))
+#' ref <- data.frame(score = c(1, 0, NA), status = c("A", "B", "A"))
+#' assess_missingness(unit, ref, missing_values = list(score = -99))
 #' @export
 assess_missingness <- function(data, reference = NULL, variables = names(data),
                                missing_values = list(), blank_missing = TRUE,

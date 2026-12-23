@@ -1,0 +1,93 @@
+test_that("selected codes share a recorded denominator and are excluded only from ranks", {
+  a <- data.frame(x = c(NA, 999, 0, 0, 30, 71, 73, 73, 90), y = 0:8)
+  b <- data.frame(x = c(999, 30, 80, 80, 82, 90, 98), y = 0:6)
+  z <- compare_variables(a, b, continuous = c("x", "y"),
+                         missing_values = list(x = 999),
+                         special_values = list(x = c(0, 30)))
+  expect_equal(z$missingness$reference_missing, c(2, 0))
+  expect_equal(z$missingness$comparison_missing_pct, c(100/7, 0))
+  expect_equal(z$special$reference_n, c(2, 1))
+  expect_equal(z$special$comparison_n, c(0, 1))
+  expect_equal(z$special$reference_valid, c(7, 7))
+  expect_equal(z$special$comparison_valid, c(6, 6))
+  expect_equal(z$special$reference_pct, 100 * c(2, 1) / 7)
+  expect_equal(z$special$difference_pp, 100 * (c(0, 1)/6 - c(2, 1)/7))
+  expected <- c(fisher.test(rbind(c(2,5),c(0,6)))$p.value,
+                fisher.test(rbind(c(1,6),c(1,5)))$p.value)
+  expect_equal(z$special$p, expected)
+  expect_equal(z$continuous$reference_valid, c(4, 9))
+  expect_equal(z$continuous$comparison_valid, c(5, 7))
+  expect_equal(z$continuous$reference_median, c(73, 4))
+  expect_equal(z$continuous$comparison_median, c(82, 3))
+  w <- wilcox.test(c(80,80,82,90,98), c(71,73,73,90), exact = FALSE, correct = TRUE)
+  expect_equal(z$continuous$p[1], w$p.value)
+  expect_equal(z$continuous$U[1], unname(w$statistic))
+  expect_equal(c(z$tests$p_adjusted, z$special$p_adjusted),
+               p.adjust(c(z$tests$p, expected), method = "holm"))
+  expect_equal(z$missingness$p_adjusted, p.adjust(z$missingness$p, "holm", n = 2))
+  expect_equal(z$settings$value_family_size, 4)
+  expect_equal(z$report$table$Reference[1:3],
+               c("2/9 (22.2%)", "2/7 (28.6%)", "1/7 (14.3%)"))
+  expect_equal(nrow(z$report$table), 6)
+  expect_identical(a$x, c(NA, 999, 0, 0, 30, 71, 73, 73, 90))
+  plain <- compare_variables(a, b, continuous = "x", missing_values = list(x = 999))
+  expect_equal(plain$continuous$reference_valid, 7)
+  expect_equal(nrow(plain$special), 0)
+})
+
+test_that("codes can be absent and cohorts can have no remaining values", {
+  a <- data.frame(x = c(NA, NA))
+  b <- data.frame(x = c(0, 30, 30, NA))
+  opt <- list(x = c(30, 0, -1))
+  z <- compare_variables(a, b, continuous = "x", special_values = opt)
+  expect_true(all(is.na(z$special$reference_pct)))
+  expect_equal(z$special$comparison_n, c(2, 1, 0))
+  expect_true(all(is.na(z$special$p)))
+  expect_true(is.na(z$continuous$p))
+  expect_equal(z$continuous$comparison_valid, 0)
+  expect_equal(z$report$table$Reference[2], "No observations")
+  only <- compare_variables(b, b, continuous = "x", special_values = opt)
+  expect_true(is.na(only$special$p[3]))
+  expect_equal(only$special$reference_pct[3], 0)
+  expect_true(is.na(only$continuous$reference_median))
+  expect_true(is.na(only$continuous$p))
+  off <- compare_variables(b, b, continuous = "x", special_values = opt,
+                           inference = FALSE)
+  expect_true(all(is.na(off$special$p)))
+  expect_equal(names(off$report$table), c("Measure","Reference","Comparison"))
+  raw <- compare_variables(b, b, continuous = "x", special_values = opt, adjust = "none")
+  expect_equal(raw$special$p, raw$special$p_adjusted)
+  expect_false("Holm p" %in% names(raw$report$table))
+})
+
+test_that("special values are field specific, finite and distinct from missing codes", {
+  a <- data.frame(x = c(-1, 0, 1, 30, 35), code = c("a","b","c","d","e"))
+  run <- function(s) compare_variables(a, a, categorical = "code", continuous = "x",
+                  special_values = s, missing_values = list(x = -1))
+  expect_error(run(list(x = -1)), "missing")
+  expect_error(run(list(x = c(1, 1))), "distinct")
+  expect_error(run(list(x = c(NA, 1))), "finite")
+  expect_error(run(list(x = Inf)), "finite")
+  expect_error(run(list(x = numeric())), "distinct")
+  expect_error(run(list(x = "0")), "numeric")
+  expect_error(run(list(code = 0)), "continuous")
+  expect_error(run(list(other = 0)), "continuous")
+  expect_error(run(list(0,30)), "named list")
+  expect_error(run(list(x = 0, x = 30)), "named list")
+  expect_error(run(c(x = 30)), "named list")
+})
+
+test_that("permutations and simultaneous fields use only remaining values", {
+  a <- data.frame(x = c(NA, 0, 30, 4, 5, 7, 8), y = c(-1, 0:5))
+  b <- data.frame(x = c(0, 30, 1, 4, 4, 6), y = c(-1, 0:4))
+  z <- compare_variables(a, b, continuous = c("x","y"),
+                         special_values = list(y = -1, x = c(0,30)),
+                         rank_test = "permutation", B = 199, adjust = "bonferroni")
+  expect_equal(z$continuous$p[1], compare_distributions(c(4,5,7,8), c(1,4,4,6),
+                   B = 199, rank_test = "permutation")$mann_whitney$p)
+  expect_equal(z$special$variable, c("x", "x", "y"))
+  expect_equal(z$continuous$reference_valid, c(4, 6))
+  expect_equal(z$continuous$comparison_valid, c(4, 5))
+  expect_equal(z$special$p_adjusted, pmin(1, 5*z$special$p))
+  expect_equal(z$tests$p_adjusted, pmin(1, 5*z$tests$p))
+})

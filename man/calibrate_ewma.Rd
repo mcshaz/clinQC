@@ -3,7 +3,7 @@
 \name{calibrate_ewma}
 \alias{calibrate_ewma}
 \alias{calibrate_vmask}
-\title{Calibrate one-sided risk-adjusted mortality charts}
+\title{Calibrate one-sided risk-adjusted charts for binary outcomes}
 \usage{
 calibrate_ewma(
   p,
@@ -44,7 +44,7 @@ admission. Handle missing predictions before calling.}
 
 \item{target}{Target baseline mean admissions to first signal.}
 
-\item{odds_ratio}{Multiplier of death odds for estimating ARL1.}
+\item{odds_ratio}{Multiplier of event odds for estimating ARL1.}
 
 \item{lambdas}{Candidate EWMA smoothing weights strictly between zero and one.}
 
@@ -81,13 +81,13 @@ evaluation ARL0 lies within the tolerance, then confirm once on fresh runs.
 No parameter is selected when all candidates miss the tolerance.
 }
 \details{
-This is a finite grid search for a sustained increase in death odds from
+This is a finite grid search for a sustained increase in event odds from
 the first admission. Results depend on the initial state and risk sample.
 The target is a mean in admissions, not a specified one-year false positive
 probability. Compare the empirical probability by the chosen horizon.
 
 For the EWMA, k is a multiplier of the conditional standard deviation.
-For the V-mask, k is the slope in deaths per admission and h is the
+For the V-mask, k is the slope in events per case and h is the
 decision interval. With k omitted the approximate slope is
 \code{mean(p) * (design_or - 1 - log(design_or)) / log(design_or)}.
 It is a starting design, not a claim of optimality. Supply a vector

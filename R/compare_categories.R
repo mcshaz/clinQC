@@ -30,7 +30,7 @@
 
 #' Compare mutually exclusive clinical categories
 #'
-#' Each admission has one category, for example PDX or ICU admission source.
+#' Each case has one category, such as a diagnosis or admission source.
 #' Pooled admissions receive equal weight. Harmonise coding across time first.
 #' NA and blank values are reported separately and excluded from proportions.
 #' Inference assumes independent admissions. A pooled peer extract cannot
@@ -72,9 +72,8 @@
 #' procedure. Scandinavian Journal of Statistics 6, 65-70.
 #' \url{https://www.jstor.org/stable/4615733}.
 #' @examples
-#' peers <- rep(c(431,432,321),c(40,20,20))
-#' unit <- rep(c(431,432,321),c(10,30,40))
-#' dx <- compare_categories(peers, unit, top=2)
+#' data(example_cohorts)
+#' dx <- with(example_cohorts, compare_categories(reference$PDX, comparison$PDX))
 #' dx$common
 #' plot(dx)
 #' @export
@@ -140,7 +139,7 @@ compare_categories <- function(reference, comparison, top=15L, B=9999L,
                  common=res[res$common,,drop=FALSE],all=res),class="clinqc_categories")
 }
 
-# Use the optional labels argument for a named vector of PDX descriptions.
+# Use the optional labels argument for a named vector of category descriptions.
 # For larger displays, open a tall plot window or a portrait PDF.
 #' @rdname compare_categories
 #' @usage \method{plot}{clinqc_categories}(x, labels = NULL,

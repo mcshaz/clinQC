@@ -19,13 +19,11 @@ fitted charts with \code{\link[=plot_ewma]{plot_ewma()}} and \code{\link[=plot_v
 Evaluate a fixed design with \code{\link[=simulate_run_lengths]{simulate_run_lengths()}} and display
 the distribution of time to first signal with \code{\link[=plot_run_lengths]{plot_run_lengths()}}.
 }
-\section{ANZPICR example}{
+\section{Inputs}{
 
-The synthetic example compares base excess recording, specimen source
-and the absolute values from arterial and capillary samples. The file
-ANZPICR_fields_2026.csv in extdata summarises the January 2026 data
-dictionary. Older extracts require their own definitions. The package
-does not apply current validation rules automatically.
+Use predicted probabilities from a binary outcome model and code the
+adverse event as 1. Cohort comparisons do not require outcomes.
+See \link{example_cohorts} for two simulated populations.
 }
 
 \examples{
@@ -34,13 +32,6 @@ demo_path <- system.file("examples", "workflow.R", package = "clinQC")
 
 }
 \references{
-ANZICS CORE. ANZPICR Data Dictionary, version 3.0 (January 2026),
-sections 5.1, 5.5 and 5.6 and appendices A and B.
-\href{https://www.anzics.org/public/311/files/PDFs/CORE/ANZPICR-Data-Dictionary-1.pdf}{Official dictionary}.
-
-ANZICS CORE. PIM2 and PIM3 information booklet, printed p. 12,
-\href{https://www.anzics.org/public/311/files/PDFs/CORE/ANZPICR-PIM2-PIM3-Information-Booklet.pdf}{PIM3-anz15 specification}.
-
 Vandenbroucke JP et al. (2007). Strengthening the Reporting of
 Observational Studies in Epidemiology (STROBE): Explanation and
 Elaboration. PLoS Medicine 4, e297. See item 14(b).
@@ -57,11 +48,6 @@ CUSUM chart. Statistics in Medicine 37,
 2455-2473. \doi{10.1002/sim.7647}.
 }
 \author{
-\strong{Maintainer}: clinQC Brent McSharry \email{bmcshaz@gmail.com}
-
-Authors:
-\itemize{
-  \item clinQC Brent McSharry \email{bmcshaz@gmail.com}
-}
+\strong{Maintainer}: clinQC Maintainer \email{maintainer@example.invalid}
 
 }
