@@ -48,6 +48,11 @@ CUSUM chart. Statistics in Medicine 37,
 2455-2473. \doi{10.1002/sim.7647}.
 }
 \author{
-\strong{Maintainer}: clinQC Maintainer \email{maintainer@example.invalid}
+\strong{Maintainer}: Brent McSharry \email{bmcshaz@gmail.com}
+
+Authors:
+\itemize{
+  \item Brent McSharry \email{bmcshaz@gmail.com}
+}
 
 }

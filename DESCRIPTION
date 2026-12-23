@@ -2,7 +2,8 @@ Package: clinQC
 Type: Package
 Title: Clinical Data Quality Assessment and Risk-Adjusted Outcome Monitoring
 Version: 0.4.0
-Authors@R: person("clinQC", "Maintainer", email = "maintainer@example.invalid",
+Authors@R: person("Brent", "McSharry",
+    email = "bmcshaz@gmail.com",
     role = c("aut", "cre"))
 Description: Compares data completeness, categorical variables, continuous
     distributions and predicted risk bands between clinical cohorts. Reports
@@ -20,4 +21,4 @@ LinkingTo: Rcpp
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
+Config/roxygen2/version: 8.1.2
