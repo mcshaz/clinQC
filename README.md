@@ -4,6 +4,14 @@ Compare data completeness and case mix, then monitor mortality or another binary
 
 Install from the project root with `R CMD INSTALL .` (requires Rcpp and a C++ compiler).
 
+## Documentation
+
+[Function reference (PDF)](docs/clinQC_reference.pdf)
+
+After installation, browse the documentation in R using
+`help(package = "clinQC")` or access individual functions
+with `?compare_variables`.
+
 ## Compare two cohorts
 
 The package includes simulated ANZPICR-style data.
